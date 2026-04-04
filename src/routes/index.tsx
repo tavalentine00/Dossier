@@ -56,7 +56,13 @@ function Home() {
                   key={note._id}
                   className="flex items-center justify-between gap-3 bg-slate-200 dark:bg-slate-800 px-4 py-3 rounded-md"
                 >
-                  <span className="text-sm break-words">{note.text}</span>
+                  <Link
+                    to="/notes/$noteId"
+                    params={{ noteId: note._id }}
+                    className="text-sm break-words flex-1 min-w-0 text-slate-900 dark:text-slate-100 hover:underline"
+                  >
+                    {note.text}
+                  </Link>
                   <button
                     type="button"
                     className="text-sm px-3 py-1 rounded-md border-2 border-slate-400 dark:border-slate-500 shrink-0"
