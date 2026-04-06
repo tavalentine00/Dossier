@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useMutation, useQuery } from 'convex/react'
+import { useAction, useMutation, useQuery } from 'convex/react'
 import * as React from 'react'
 import { api } from '../../convex/_generated/api'
 
@@ -11,7 +11,10 @@ function Home() {
   const notes = useQuery(api.notes.get, {})
   const addNote = useMutation(api.notes.add)
   const removeNote = useMutation(api.notes.remove)
+  const summarizeNotesAction = useAction(api.ai.summarizeNotes)
   const [draft, setDraft] = React.useState('')
+  const [summary, setSummary] = React.useState<string | null>(null)
+  const [summarizing, setSummarizing] = React.useState(false)
 
   return (
     <main className="p-8 flex flex-col gap-16">
@@ -74,6 +77,30 @@ function Home() {
               ))}
             </ul>
           )}
+          <div className="flex flex-col gap-2 pt-2">
+            <button
+              type="button"
+              disabled={summarizing}
+              className="bg-dark dark:bg-light text-light dark:text-dark text-sm px-4 py-2 rounded-md border-2 self-start disabled:opacity-50"
+              onClick={() => {
+                setSummary(null)
+                setSummarizing(true)
+                void summarizeNotesAction({})
+                  .then((text) => setSummary(text))
+                  .catch(() =>
+                    setSummary('Something went wrong while summarizing.'),
+                  )
+                  .finally(() => setSummarizing(false))
+              }}
+            >
+              {summarizing ? 'Summarizing…' : 'Summarize notes'}
+            </button>
+            {summary !== null && !summarizing && (
+              <p className="text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap border border-slate-300 dark:border-slate-600 rounded-md p-3 bg-slate-50 dark:bg-slate-900/50">
+                {summary}
+              </p>
+            )}
+          </div>
         </section>
         <p>
           Open{' '}
